@@ -19,16 +19,16 @@ npm run build      # dist/ 생성
 ```
 
 ## 운영 문서
-- [데이터 편집 가이드](docs/data-guide.md) — 공지·팝업(`public/data/notices.json`), 회사정보(`public/data/site.json`), 사진 교체
+- [데이터 편집 가이드](docs/data-guide.md) — 공지·팝업(`public/data/notices.json`), 회사정보(`public/data/site.json`), 제작 사례(`public/data/portfolio.json`), 사진 교체
 - [설정·배포 가이드](docs/setup-guide.md) — 환경 변수, EmailJS, 배포, 검색 등록
 
 ## 구조
 ```text
-public/data/        notices.json, site.json (코드 수정 없이 편집)
+public/data/        notices.json, site.json, portfolio.json (코드 수정 없이 편집)
 src/
-  pages/            Home, About, Business, NoticeList, NoticeDetail, Contact, NotFound
+  pages/            Home, About, Business, PortfolioList, PortfolioDetail, NoticeList, NoticeDetail, Contact, NotFound
   layouts/          Header(+서브바), Footer, MobileQuickBar, SiteLayout
-  features/         notice(목록 로딩·팝업), contact(문의 폼), site(회사정보 로딩)
+  features/         notice(목록 로딩·팝업), portfolio(제작 사례), contact(문의 폼), site(회사정보 로딩)
   components/ui/    Modal, PageHeader, Photo, SectionTitle, SmartLink
   data/             사업영역·메뉴·문의 항목·사진 정의
   lib/              공지 검증/필터, 팝업 숨김 저장, 날짜(KST)

@@ -1,0 +1,171 @@
+{
+  "items": [
+    {
+      "id": "network-api-exporter",
+      "category": "TOOL",
+      "title": "Network API Exporter",
+      "subtitle": "API 네트워크 탐지 크롬 확장 프로그램",
+      "period": "2026.11 출시",
+      "summary": "웹 페이지에서 발생하는 API 네트워크 요청을 확인하고 내보낼 수 있는 크롬 확장 프로그램입니다. 웹 개발·테스트 업무에 활용할 수 있습니다.",
+      "features": [
+        "웹 페이지의 API 네트워크 요청 탐지",
+        "요청 내역 확인 및 내보내기",
+        "Chrome 웹 스토어에서 설치"
+      ],
+      "tags": [
+        "Chrome Extension",
+        "개발 도구"
+      ],
+      "links": [
+        {
+          "type": "chrome",
+          "url": "https://chromewebstore.google.com/detail/network-api-exporter/opbknnajclfcfnhjinnmnffajcpjioek?hl=en"
+        }
+      ],
+      "image": "/data/portfolio/network-api-exporter.png",
+      "logo": "",
+      "visible": true
+    },
+    {
+      "id": "trend-board",
+      "category": "WEB",
+      "title": "Trend Board",
+      "subtitle": "위탁판매용 쇼핑 트렌드 대시보드",
+      "period": "2026 오픈",
+      "summary": "쿠팡·네이버 쇼핑 위탁판매에 활용할 트렌드 상품을 추적하는 대시보드 서비스입니다. 과일·수산물·축산물의 당일, 이번 주 트렌드를 한눈에 보여줍니다.",
+      "features": [
+        "쿠팡·네이버 쇼핑 위탁판매용 트렌드 상품 추적",
+        "3년간의 데이터를 기반으로 한 추천 알고리즘",
+        "과일·수산물·축산물 당일 / 이번 주 트렌드 대시보드",
+        "'곧 뜰 후보', 기회점수 등 판매 판단 지표 제공",
+        "쿠팡 랭킹 트래커 애드온"
+      ],
+      "tags": [
+        "Web",
+        "Dashboard",
+        "데이터 분석"
+      ],
+      "links": [
+        {
+          "type": "web",
+          "url": "https://coupang.ochi.trade/"
+        }
+      ],
+      "image": "/data/portfolio/trend-board.png",
+      "logo": "",
+      "visible": true
+    },
+    {
+      "id": "family-album",
+      "category": "TOOL",
+      "title": "가족 공유 사진첩",
+      "subtitle": "남는 휴대폰을 미디어 서버로 활용하기",
+      "period": "2026 제작",
+      "summary": "쓰지 않는 휴대폰을 미디어 서버로 활용해 가족끼리 사진과 영상을 함께 보관하고 공유하는 사진첩 프로그램입니다.",
+      "features": [
+        "남는 스마트폰을 미디어 서버로 활용",
+        "가족 구성원 간 사진·영상 공유 사진첩",
+        "별도 클라우드 비용 없이 직접 운영"
+      ],
+      "tags": [
+        "Media Server",
+        "Android"
+      ],
+      "links": [
+        {
+          "type": "blog",
+          "url": "https://blog.naver.com/kuni05/224520458020"
+        }
+      ],
+      "image": "/data/portfolio/family-album.webp",
+      "logo": "",
+      "visible": true
+    },
+    {
+      "id": "gamdori-world",
+      "category": "WEB",
+      "title": "겜돌이 월드",
+      "subtitle": "모바일 캐주얼 게임 천국",
+      "period": "2026 오픈",
+      "summary": "설치 없이 브라우저에서 바로 즐기는 캐주얼 게임 사이트입니다. 퍼즐·두뇌·아케이드·타자·카드 등 다양한 게임과 랭킹, 재미로 보는 운세를 제공합니다.",
+      "features": [
+        "테트리스, 2048, 스도쿠, 고스톱, 타자 게임 등 다양한 캐주얼 게임",
+        "모든 게임에 랭킹 시스템 적용",
+        "재미로 보는 오늘의 운세",
+        "브라우저 기반으로 데스크탑·태블릿·모바일 모두 지원"
+      ],
+      "tags": [
+        "Web",
+        "Game",
+        "반응형"
+      ],
+      "links": [
+        {
+          "type": "web",
+          "url": "https://gamdori.ochi.trade/#/"
+        }
+      ],
+      "image": "/data/portfolio/gamdori-world.png",
+      "logo": "",
+      "visible": true
+    },
+    {
+      "id": "fransooa-playground",
+      "category": "APP",
+      "title": "프랑수아의 놀이터",
+      "subtitle": "3~4세 아이를 위한 오감 자극 인터랙티브 놀이 앱",
+      "period": "Google Play 출시",
+      "summary": "3~4세 유아의 소근육 발달과 인지 특성에 맞춘 반응형 오감 자극 인터랙티브 게임 플랫폼입니다. 아이들이 화면을 직관적으로 누르고 탐색하며 즐겁게 성취감을 느낄 수 있도록 설계했습니다.",
+      "features": [
+        "퐁퐁 동물 피아노 - 동물 건반을 눌러 소리와 리듬 탐색",
+        "한글·숫자 그리기 - 자음·모음, 숫자, 알파벳 따라 그리기",
+        "쓱쓱 싹싹 매직 손가락 - 덮개를 문질러 숨은 그림 찾기",
+        "비누방울 팡팡 - 10초·30초 모드로 집중력과 반응 속도 키우기",
+        "프랑수아를 맞춰요 - 도형 조각을 같은 모양 자리에 맞추기",
+        "짝꿍 찾기 놀이 - 카드 뒤집기 기억력 놀이 (카드 수·테마 선택)",
+        "몇 개일까? (NEW) - 하나씩 세어 보고 알맞은 숫자 고르기",
+        "누구 집일까? (NEW) - 과일·공룡·동물 친구를 집에 데려다주는 분류 놀이",
+        "비누방울 팡팡 대결 - 가로 화면에서 두 사람이 함께 겨루기"
+      ],
+      "tags": [
+        "Android",
+        "유아 교육",
+        "Kids"
+      ],
+      "links": [
+        {
+          "type": "playstore",
+          "url": "https://play.google.com/store/apps/details?id=com.gamdori.fransooa"
+        },
+        {
+          "type": "instagram",
+          "url": "https://www.instagram.com/reel/De-jqjMTmD8/"
+        }
+      ],
+      "image": "/data/portfolio/fransooa-playground.webp",
+      "logo": "",
+      "visible": true
+    },
+    {
+      "id": "ktds-msp-cloud",
+      "category": "PROJECT",
+      "title": "KT DS MSP 클라우드 서비스 고도화",
+      "subtitle": "IT 공급 · 개발 수행",
+      "period": "2026.05 ~ 2026.12",
+      "summary": "KT DS의 MSP(Managed Service Provider) 클라우드 서비스 고도화 프로젝트를 수행했습니다.",
+      "features": [
+        "MSP 클라우드 서비스 고도화 개발 수행",
+        "프로젝트 기간: 2026년 5월 ~ 2026년 12월"
+      ],
+      "tags": [
+        "SI",
+        "Cloud",
+        "MSP"
+      ],
+      "links": [],
+      "image": "/data/portfolio/ktds-msp-cloud.webp",
+      "logo": "/data/portfolio/ktds-logo.svg",
+      "visible": true
+    }
+  ]
+}

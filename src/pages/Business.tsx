@@ -1,58 +1,30 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check, ExternalLink, Monitor, Smartphone } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import PageHeader from '../components/ui/PageHeader';
 import Photo from '../components/ui/Photo';
 import { DIVISIONS } from '../data/business';
-import { useSite } from '../features/site/SiteContext';
+import PortfolioCard from '../features/portfolio/PortfolioCard';
+import { usePortfolio } from '../features/portfolio/usePortfolio';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useLang } from '../i18n/LanguageContext';
 
-/** IT 사업부 포트폴리오 카드 */
-function Portfolio() {
+/** IT 사업부 하단: 최근 제작 사례 미리보기 (전체는 /portfolio) */
+function PortfolioPreview() {
   const { t } = useLang();
-  const { channels } = useSite();
-
-  const items = [
-    {
-      icon: Smartphone,
-      title: { ko: '아이들 놀이 앱', en: "Kids' play app" },
-      desc: { ko: 'Google Play 스토어 출시 Android 앱', en: 'Android app released on Google Play' },
-      href: channels.playStore,
-      linkLabel: { ko: 'Google Play에서 보기', en: 'View on Google Play' },
-    },
-    {
-      icon: Monitor,
-      title: { ko: '오치상사 홈페이지', en: 'OCHI GLOBAL website' },
-      desc: { ko: '지금 보고 계신 반응형 회사 홈페이지 (React · TypeScript)', en: 'The responsive site you are viewing now (React, TypeScript)' },
-      href: '',
-      linkLabel: { ko: '', en: '' },
-    },
-  ];
+  const { items } = usePortfolio();
+  if (items.length === 0) return null;
 
   return (
-    <div className="mt-8">
-      <h4 className="mb-3 text-sm font-bold text-ochi-navy-800">{t({ ko: '제작 사례', en: 'Portfolio' })}</h4>
-      <div className="grid gap-4 sm:grid-cols-2">
-        {items.map(({ icon: Icon, title, desc, href, linkLabel }) => (
-          <div key={title.ko} className="flex gap-4 rounded border border-slate-200 bg-white p-4">
-            <span className="h-fit rounded bg-ochi-navy-50 p-2.5 text-ochi-navy-600">
-              <Icon className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <div className="font-semibold text-slate-800">{t(title)}</div>
-              <div className="mt-0.5 text-xs text-slate-500">{t(desc)}</div>
-              {href && (
-                <a
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-ochi-navy-600 hover:text-ochi-navy-500"
-                >
-                  {t(linkLabel)} <ExternalLink className="h-3 w-3" />
-                </a>
-              )}
-            </div>
-          </div>
+    <div className="mt-10">
+      <div className="mb-4 flex items-end justify-between gap-4">
+        <h3 className="text-base font-bold text-ochi-navy-800">{t({ ko: '최근 제작 사례', en: 'Recent work' })}</h3>
+        <Link to="/portfolio" className="inline-flex items-center gap-1 text-sm font-semibold text-ochi-navy-600 hover:text-ochi-navy-500">
+          {t({ ko: `전체 보기 (${items.length})`, en: `View all (${items.length})` })} <ArrowRight className="h-4 w-4" />
+        </Link>
+      </div>
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {items.slice(0, 3).map((item) => (
+          <PortfolioCard key={item.id} item={item} />
         ))}
       </div>
     </div>
@@ -120,7 +92,7 @@ export default function Business() {
               </div>
             </div>
 
-            {d.key === 'IT' && <Portfolio />}
+            {d.key === 'IT' && <PortfolioPreview />}
           </section>
         ))}
       </div>

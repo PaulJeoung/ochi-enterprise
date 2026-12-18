@@ -20,6 +20,11 @@ export const NAV: NavItem[] = [
     children: DIVISIONS.map((d) => ({ to: `/business#${d.anchor}`, label: d.name })),
   },
   {
+    to: '/portfolio',
+    label: { ko: '제작 사례', en: 'Portfolio' },
+    children: [{ to: '/portfolio', label: { ko: '제작 사례', en: 'Portfolio' } }],
+  },
+  {
     to: '/notice',
     label: { ko: '공지사항', en: 'Notice' },
     children: [{ to: '/notice', label: { ko: '공지사항', en: 'Notice' } }],

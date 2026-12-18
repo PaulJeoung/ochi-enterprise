@@ -94,3 +94,38 @@
    export const PHOTOS = { magnet, bakery: undefined, it: undefined, logistics: undefined };
    ```
 사진이 없는 항목은 브랜드 색 자리표시 이미지로 표시됩니다. (사진은 코드에 포함되므로 교체 후 재배포 필요)
+
+---
+
+## 4. 제작 사례 — `public/data/portfolio.json`
+
+`/portfolio` 페이지(목록·분류 탭)와 `/portfolio/{id}` 상세 페이지, 사업영역 IT 하단 미리보기(앞 3개)에 표시됩니다.
+**파일에 적힌 순서가 화면 순서**이므로 새 사례는 배열 맨 앞에 추가하세요.
+
+```jsonc
+{
+  "items": [
+    {
+      "id": "gamdori-world",          // 고유값, 영문·숫자·하이픈. 상세 주소 /portfolio/gamdori-world
+      "category": "WEB",              // APP(앱) | WEB(웹 서비스) | TOOL(프로그램) | PROJECT(IT 공급 프로젝트)
+      "title": "겜돌이 월드",
+      "subtitle": "모바일 캐주얼 게임 천국",   // 선택
+      "period": "2026 오픈",           // 자유 형식, 선택
+      "summary": "목록 카드와 상세 상단에 보이는 소개 문장",
+      "features": ["상세 '주요 기능'에 한 줄씩 표시"],
+      "tags": ["Web", "Game"],
+      "links": [                      // 첫 번째 링크가 강조 버튼
+        { "type": "web", "url": "https://...", "label": "선택: 비우면 기본 문구" }
+      ],
+      "image": "",                    // 선택. 예: "/data/portfolio/gamdori.webp" (비우면 아이콘 표지)
+      "logo": "",                     // 선택. 고객사 로고 등. 표지 왼쪽 아래 흰 배지로 표시 (예: "/data/portfolio/ktds-logo.svg")
+      "visible": true                 // false면 숨김
+    }
+  ]
+}
+```
+- 링크 `type`: `web`(사이트) · `playstore` · `chrome`(웹 스토어) · `instagram` · `blog` · `youtube`
+- 표지 이미지는 `public/data/portfolio/` 폴더에 넣고 경로를 적으면 됩니다(16:9 권장, 300KB 이하).
+- 분류 탭은 항목이 있는 분류만, 2개 이상일 때 표시됩니다.
+- 형식이 잘못된 항목은 빠지고 콘솔에 `[portfolio.json] ...` 경고가 표시됩니다.
+- 현재 이미지 출처: 서비스 화면 캡처(직접 제공), `ktds-msp-cloud.webp`는 Unsplash 일반 오피스 사진(photo-1576731753569, 실제 KT DS 사옥 아님), `ktds-logo.svg`는 Wikimedia Commons `KTDS_Logo.svg`(PD-textlogo, 상표권은 KT DS).
