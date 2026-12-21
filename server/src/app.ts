@@ -1,0 +1,44 @@
+import express, { type ErrorRequestHandler } from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import { config } from './config.js';
+import { getPool } from './db.js';
+
+export function createApp() {
+  const app = express();
+
+  // cloudflared가 같은 PC(127.0.0.1)에서 요청을 넘겨주므로 loopback 프록시만 신뢰
+  app.set('trust proxy', 'loopback');
+  app.disable('x-powered-by');
+
+  app.use(helmet());
+  app.use(
+    cors({
+      origin: config.corsOrigins,
+      credentials: true,
+    }),
+  );
+  app.use(express.json({ limit: '1mb' }));
+
+  /** 상태 확인: 서버·DB 연결 */
+  app.get('/api/health', async (_req, res) => {
+    try {
+      await getPool().query('SELECT 1');
+      res.json({ ok: true, db: true });
+    } catch {
+      res.status(503).json({ ok: false, db: false });
+    }
+  });
+
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'NOT_FOUND' });
+  });
+
+  const onError: ErrorRequestHandler = (err, _req, res, _next) => {
+    console.error('[api] 처리 중 오류', err);
+    res.status(500).json({ error: 'INTERNAL_ERROR' });
+  };
+  app.use(onError);
+
+  return app;
+}
