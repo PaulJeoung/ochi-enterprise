@@ -5,6 +5,8 @@ module.exports = {
       name: 'ochi-api',
       cwd: __dirname,
       script: 'dist/index.js',
+      // Windows에서는 fork 모드여야 종료 신호(SIGINT)가 전달되어 DB 연결을 정리하고 끝남
+      exec_mode: 'fork',
       instances: 1,
       autorestart: true,
       max_restarts: 20,
