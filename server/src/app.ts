@@ -1,8 +1,10 @@
 import express, { type ErrorRequestHandler } from 'express';
+import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import helmet from 'helmet';
 import { config } from './config.js';
 import { getPool } from './db.js';
+import { adminRouter } from './routes/admin/index.js';
 import { inquiriesRouter } from './routes/inquiries.js';
 import { publicRouter } from './routes/public.js';
 
@@ -21,6 +23,7 @@ export function createApp() {
     }),
   );
   app.use(express.json({ limit: '1mb' }));
+  app.use(cookieParser());
 
   /** 상태 확인: 서버·DB 연결 */
   app.get('/api/health', async (_req, res) => {
@@ -32,6 +35,7 @@ export function createApp() {
     }
   });
 
+  app.use('/api/admin', adminRouter);
   app.use('/api', publicRouter);
   app.use('/api', inquiriesRouter);
 
