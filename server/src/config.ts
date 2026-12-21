@@ -46,6 +46,9 @@ export const config = {
   uploadDir: resolveFromServer(str('UPLOAD_DIR', './storage/uploads')),
   uploadMaxBytes: int('UPLOAD_MAX_MB', 20) * 1024 * 1024,
   inquiryRetentionYears: int('INQUIRY_RETENTION_YEARS', 3),
+  logDir: path.join(SERVER_ROOT, 'logs'),
+  accessLogKeepDays: int('ACCESS_LOG_KEEP_DAYS', 90),
+  auditLogKeepDays: int('AUDIT_LOG_KEEP_DAYS', 365),
 };
 
 export const ADMIN_PASSWORD_MIN_LENGTH = 12;

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { getPool } from '../../db.js';
+import { audit } from '../../logging.js';
 import { fileUrl, filesExist, notFound, parseInput } from './util.js';
 
 export const adminPortfolioRouter = Router();
@@ -120,6 +121,7 @@ adminPortfolioRouter.post('/portfolio', async (req, res) => {
     [d.id, ...columnValues(d)],
   );
   if (!rowCount) return void res.status(409).json({ error: 'DUPLICATE_ID' });
+  await audit(req, 'PORTFOLIO_CREATE', { target: d.id, detail: { title: d.title, visible: d.visible } });
   res.status(201).json({ id: d.id });
 });
 
@@ -135,6 +137,7 @@ adminPortfolioRouter.put('/portfolio/:id', async (req, res) => {
     [req.params.id, ...columnValues(d)],
   );
   if (!rowCount) return void notFound(res);
+  await audit(req, 'PORTFOLIO_UPDATE', { target: req.params.id, detail: { title: d.title, visible: d.visible } });
   res.json({ id: req.params.id });
 });
 
@@ -145,5 +148,6 @@ adminPortfolioRouter.delete('/portfolio/:id', async (req, res) => {
     [req.params.id],
   );
   if (!rowCount) return void notFound(res);
+  await audit(req, 'PORTFOLIO_DELETE', { outcome: 'WARN', target: req.params.id });
   res.json({ ok: true });
 });

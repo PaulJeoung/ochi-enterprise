@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { config } from '../../config.js';
 import { getPool } from '../../db.js';
+import { audit } from '../../logging.js';
 import { escapeLike, notFound, parseInput } from './util.js';
 
 export const adminInquiriesRouter = Router();
@@ -42,6 +43,8 @@ adminInquiriesRouter.get('/inquiries', async (req, res) => {
     pool.query<{ n: number }>(`SELECT count(*) AS n FROM inquiries ${whereSql}`, params),
     pool.query(`SELECT status, count(*) AS count FROM inquiries GROUP BY status`),
   ]);
+  // 개인정보 조회 기록 (검색어 자체는 개인정보일 수 있어 사용 여부만)
+  await audit(req, 'INQUIRY_LIST', { detail: { status: status ?? null, division: division ?? null, search: Boolean(q), page, count: list.rows.length } });
   res.json({
     items: list.rows,
     total: total.rows[0].n,
@@ -71,6 +74,7 @@ adminInquiriesRouter.get('/inquiries/:id', async (req, res) => {
     [id.data, config.inquiryRetentionYears],
   );
   if (!rows[0]) return void notFound(res);
+  await audit(req, 'INQUIRY_VIEW', { target: id.data });
   res.json(rows[0]);
 });
 
@@ -94,6 +98,7 @@ adminInquiriesRouter.patch('/inquiries/:id', async (req, res) => {
     [id.data, body.status ?? null, body.memo ?? null],
   );
   if (!rowCount) return void notFound(res);
+  await audit(req, 'INQUIRY_UPDATE', { target: id.data, detail: { status: body.status ?? null, memoChanged: body.memo !== undefined } });
   res.json({ ok: true });
 });
 
@@ -103,5 +108,6 @@ adminInquiriesRouter.delete('/inquiries/:id', async (req, res) => {
   if (!id.success) return void notFound(res);
   const { rowCount } = await getPool().query('DELETE FROM inquiries WHERE id = $1', [id.data]);
   if (!rowCount) return void notFound(res);
+  await audit(req, 'INQUIRY_DELETE', { outcome: 'WARN', target: id.data });
   res.json({ ok: true });
 });

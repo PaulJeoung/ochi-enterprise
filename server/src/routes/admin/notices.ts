@@ -2,6 +2,7 @@ import { Router } from 'express';
 import type { PoolClient } from 'pg';
 import { z } from 'zod';
 import { getPool, withTransaction } from '../../db.js';
+import { audit } from '../../logging.js';
 import { fileUrl, filesExist, isSafeLink, notFound, parseInput } from './util.js';
 
 export const adminNoticesRouter = Router();
@@ -160,6 +161,7 @@ adminNoticesRouter.post('/notices', async (req, res) => {
     await replaceAttachments(client, newId, d.attachmentIds);
     return newId;
   });
+  await audit(req, 'NOTICE_CREATE', { target: id, detail: { title: d.title, visible: d.visible, popup: d.popup?.enabled ?? false } });
   res.status(201).json({ id });
 });
 
@@ -182,6 +184,7 @@ adminNoticesRouter.put('/notices/:id', async (req, res) => {
     return true;
   });
   if (!found) return void notFound(res);
+  await audit(req, 'NOTICE_UPDATE', { target: req.params.id, detail: { title: d.title, visible: d.visible, popup: d.popup?.enabled ?? false } });
   res.json({ id: req.params.id });
 });
 
@@ -192,5 +195,6 @@ adminNoticesRouter.delete('/notices/:id', async (req, res) => {
     [req.params.id],
   );
   if (!rowCount) return void notFound(res);
+  await audit(req, 'NOTICE_DELETE', { outcome: 'WARN', target: req.params.id });
   res.json({ ok: true });
 });

@@ -53,6 +53,7 @@ copy env.template .env
 | `ADMIN_USERNAME` | `ochi_admin` |
 | `ADMIN_PASSWORD` | 12자 이상 (짧으면 서버가 시작되지 않음) |
 | `BACKUP_DIR` / `BACKUP_KEEP` | `C:\FREE\bak` / `12` |
+| `ACCESS_LOG_KEEP_DAYS` / `AUDIT_LOG_KEEP_DAYS` | `90` / `365` (비우면 기본값) |
 
 ## 3. 최초 설치
 
@@ -180,6 +181,29 @@ pm2 restart ochi-api
 | 공지·제작 사례 | 관리자 화면에서 삭제해도 DB에는 삭제 표시로 남음 (복구 가능) |
 | 업로드 파일 | 사용 중이 아닌 파일만 삭제 가능. 삭제 시 즉시 지워짐 |
 | 백업 | 최근 12개월분 |
+| 접속 로그 (파일) | 90일 (`ACCESS_LOG_KEEP_DAYS`) |
+| 보안·감사 로그 (DB) | 365일 (`AUDIT_LOG_KEEP_DAYS`). 개인정보처리시스템 접속 기록 법정 최소 1년 |
+
+## 10-1. 로그 (해킹 추적·관리자 접속 기록)
+
+| 종류 | 위치 | 내용 |
+|---|---|---|
+| 접속 로그 | `server\logs\access-YYYY-MM-DD.log` (하루 1파일, JSON 한 줄씩) | 모든 요청: 시각, IP, 국가(Cloudflare), 메서드, 경로, 응답 코드, 처리 시간(ms), 관리자 아이디, 브라우저 정보 |
+| 보안·감사 로그 | DB `audit_logs`, 관리자 화면 **보안 로그** 메뉴 | 로그인 성공·실패·차단, 로그아웃, 세션 무효, 로그인 없이 관리자 API 접근, 위조 요청 차단, 문의 과다·스팸 차단, 관리자 작업(문의 목록·열람·변경·삭제, 공지·제작 사례·파일 등록·수정·삭제) |
+| 서버 실행 로그 | `server\logs\out.log`, `error.log` (pm2) | 시작·종료, 오류 |
+
+- 비밀번호·쿠키·요청 본문은 기록하지 않습니다. 관리자 API는 검색어가 개인정보일 수 있어 쿼리 문자열을 빼고 기록합니다.
+- 관리자 대시보드의 **보안 (최근 24시간)** 카드에서 로그인 실패·차단 건수와 의심 IP를 확인할 수 있습니다. IP를 누르면 그 IP의 기록만 봅니다.
+- 접속 로그에서 특정 IP 찾기 (서버 PC):
+  ```powershell
+  Select-String -Path C:\FREE\ochi-enterprise\server\logs\access-*.log -Pattern '"ip":"1.2.3.4"'
+  ```
+- 스캔 흔적 찾기 (없는 주소 요청):
+  ```powershell
+  Select-String -Path C:\FREE\ochi-enterprise\server\logs\access-*.log -Pattern '"status":404'
+  ```
+- 의심 IP는 Cloudflare 대시보드 → Security → WAF → Tools(IP Access Rules)에서 차단할 수 있습니다.
+- 개인정보 안전성 확보조치 기준에 따라 **월 1회 이상** 보안 로그에서 관리자 접속·문의 열람 기록을 점검하세요.
 
 ## 11. 문제 해결
 
@@ -192,3 +216,5 @@ pm2 restart ochi-api
 | 관리자 로그인 후 바로 로그인 화면으로 돌아감 (로컬) | 루트 `.env` 의 `VITE_API_BASE_URL` 이 `http://localhost:4000` 인지, 브라우저 주소가 `localhost:5164` 인지 (`127.0.0.1` 섞어 쓰면 쿠키가 전달되지 않음) |
 | 홈페이지에서 CORS 오류 | `CORS_ORIGINS` 에 실제 홈페이지 주소가 있는지 (끝에 `/` 없이), 수정 후 `pm2 restart ochi-api` |
 | 업로드 실패 | 파일당 20MB, 한 번에 10개, JPG·PNG·WEBP·GIF·PDF만 가능 |
+| pm2 명령 시 `connect EPERM \\.\pipe\rpc.sock` | 이 PC의 pm2 데몬은 **관리자 권한**으로 떠 있음. pm2 명령은 항상 관리자 PowerShell에서 실행 |
+| `/admin`, `/notice` 등 직접 접속 시 404 | Render → Redirects/Rewrites에 `/*` → `/index.html` (Rewrite) 규칙 |

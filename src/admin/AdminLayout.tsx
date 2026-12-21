@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Briefcase, ExternalLink, FolderOpen, LayoutDashboard, LogOut, Megaphone, MessageSquareText, type LucideIcon } from 'lucide-react';
+import { Briefcase, ExternalLink, FolderOpen, LayoutDashboard, LogOut, Megaphone, MessageSquareText, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { adminApi } from './api';
 import { useAdminAuth } from './authContext';
 
@@ -10,6 +10,7 @@ const MENU: { to: string; label: string; icon: LucideIcon; badge?: boolean }[] =
   { to: '/admin/notices', label: '공지사항', icon: Megaphone },
   { to: '/admin/portfolio', label: '제작 사례', icon: Briefcase },
   { to: '/admin/files', label: '파일', icon: FolderOpen },
+  { to: '/admin/audit', label: '보안 로그', icon: ShieldCheck },
 ];
 
 /** 신규 문의 수: 화면 이동 시와 1분마다 갱신 */

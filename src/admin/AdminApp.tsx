@@ -12,6 +12,7 @@ import NoticeEdit from './pages/NoticeEdit';
 import Portfolio from './pages/Portfolio';
 import PortfolioEdit from './pages/PortfolioEdit';
 import Files from './pages/Files';
+import AuditLogs from './pages/AuditLogs';
 
 /** 검색엔진에 관리자 화면이 노출되지 않도록 */
 function useNoIndex() {
@@ -64,6 +65,7 @@ export default function AdminApp() {
           <Route path="portfolio/new" element={<PortfolioEdit />} />
           <Route path="portfolio/:id" element={<PortfolioEdit />} />
           <Route path="files" element={<Files />} />
+          <Route path="audit" element={<AuditLogs />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Route>
       </Routes>

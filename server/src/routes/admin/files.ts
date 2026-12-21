@@ -6,6 +6,7 @@ import multer from 'multer';
 import { z } from 'zod';
 import { config } from '../../config.js';
 import { getPool } from '../../db.js';
+import { audit } from '../../logging.js';
 import { moveIntoStorage, newStoredPath, removeFromStorage, sha256OfFile, uploadTempDir, type FileKind } from '../../storage.js';
 import { fileUrl, notFound } from './util.js';
 
@@ -117,6 +118,10 @@ adminFilesRouter.post('/files', receiveFiles, async (req, res) => {
     await Promise.all(incoming.map((f) => rm(f.path, { force: true })));
   }
 
+  await audit(req, 'FILE_UPLOAD', {
+    outcome: rejected.length ? 'WARN' : 'INFO',
+    detail: { accepted: accepted.length, rejected: rejected.map((r) => r.name).slice(0, 10) },
+  });
   if (accepted.length === 0) return void res.status(400).json({ error: 'UNSUPPORTED_TYPE', rejected });
   const { rows } = await pool.query<FileDto>(`${SELECT_FILES} WHERE f.id = ANY($1::uuid[])`, [accepted]);
   // 올린 순서대로
@@ -132,7 +137,13 @@ adminFilesRouter.delete('/files/:id', async (req, res) => {
   if (!rows[0]) return void notFound(res);
   if (rows[0].usedBy > 0) return void res.status(409).json({ error: 'FILE_IN_USE', usedBy: rows[0].usedBy });
 
-  const deleted = await pool.query<{ stored_path: string }>('DELETE FROM files WHERE id = $1 RETURNING stored_path', [req.params.id]);
-  if (deleted.rows[0]) await removeFromStorage(deleted.rows[0].stored_path);
+  const deleted = await pool.query<{ stored_path: string; original_name: string }>(
+    'DELETE FROM files WHERE id = $1 RETURNING stored_path, original_name',
+    [req.params.id],
+  );
+  if (deleted.rows[0]) {
+    await removeFromStorage(deleted.rows[0].stored_path);
+    await audit(req, 'FILE_DELETE', { outcome: 'WARN', target: req.params.id, detail: { name: deleted.rows[0].original_name } });
+  }
   res.json({ ok: true });
 });

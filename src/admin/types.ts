@@ -49,7 +49,34 @@ export type Dashboard = {
   monthly: { month: string; count: number }[];
   divisions: { division: DivisionKey; count: number }[];
   recent: Pick<InquirySummary, 'id' | 'division' | 'company' | 'name' | 'status' | 'createdAt'>[];
+  security: {
+    loginFailed24h: number;
+    blocked24h: number;
+    warnings24h: number;
+    suspiciousIps: { ip: string; country: string | null; count: number; lastAt: string }[];
+    recentLogins: { createdAt: string; ip: string | null; country: string | null }[];
+  };
 };
+
+export type AuditOutcome = 'INFO' | 'WARN' | 'BLOCK';
+
+export type AuditLog = {
+  id: number;
+  createdAt: string;
+  event: string;
+  outcome: AuditOutcome;
+  username: string | null;
+  ip: string | null;
+  country: string | null;
+  method: string | null;
+  path: string | null;
+  status: number | null;
+  target: string | null;
+  detail: Record<string, unknown>;
+  userAgent: string | null;
+};
+
+export type AuditLogList = { items: AuditLog[]; total: number; page: number; pageSize: number; keepDays: number };
 
 export type AdminFile = {
   id: string;

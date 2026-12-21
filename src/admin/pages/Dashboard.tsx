@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { AlertTriangle, Briefcase, FolderOpen, Megaphone, MessageSquareText, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, Briefcase, FolderOpen, Megaphone, MessageSquareText, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { adminApi } from '../api';
 import type { Dashboard as DashboardData } from '../types';
 import { Card, DIVISION_LABEL, ErrorBox, formatBytes, formatDateTime, Loading, PageTitle, StatusBadge, useLoad } from '../ui';
@@ -86,6 +86,63 @@ export default function Dashboard() {
           )}
         </Card>
       </div>
+
+      <Card className={`mt-4 ${data.security.warnings24h > 0 ? 'border-ochi-amber-400' : ''}`}>
+        <div className="flex items-center justify-between">
+          <h2 className="flex items-center gap-1.5 text-sm font-bold text-ochi-navy-800">
+            <ShieldCheck className="h-4 w-4" /> 보안 (최근 24시간)
+          </h2>
+          <Link to="/admin/audit?group=SECURITY" className="text-xs text-ochi-navy-500 hover:underline">
+            보안 로그 보기
+          </Link>
+        </div>
+        <div className="mt-4 grid gap-4 md:grid-cols-3">
+          <div className="flex gap-6 text-sm">
+            <div>
+              <div className="text-xs text-slate-500">로그인 실패</div>
+              <div className={`text-xl font-bold ${data.security.loginFailed24h > 0 ? 'text-ochi-amber-600' : 'text-ochi-navy-800'}`}>{data.security.loginFailed24h}</div>
+            </div>
+            <div>
+              <div className="text-xs text-slate-500">차단</div>
+              <div className={`text-xl font-bold ${data.security.blocked24h > 0 ? 'text-red-600' : 'text-ochi-navy-800'}`}>{data.security.blocked24h}</div>
+            </div>
+          </div>
+          <div>
+            <div className="mb-1 text-xs font-semibold text-slate-500">주의·차단이 많은 IP</div>
+            {data.security.suspiciousIps.length === 0 ? (
+              <p className="text-xs text-slate-400">없음</p>
+            ) : (
+              <ul className="space-y-0.5 text-xs">
+                {data.security.suspiciousIps.map((s) => (
+                  <li key={s.ip}>
+                    <Link to={`/admin/audit?ip=${encodeURIComponent(s.ip)}`} className="text-ochi-navy-600 hover:underline">
+                      {s.ip}
+                    </Link>
+                    <span className="text-slate-400">
+                      {' '}
+                      {s.country ?? ''} · {s.count}건
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div>
+            <div className="mb-1 text-xs font-semibold text-slate-500">최근 관리자 로그인</div>
+            {data.security.recentLogins.length === 0 ? (
+              <p className="text-xs text-slate-400">기록 없음</p>
+            ) : (
+              <ul className="space-y-0.5 text-xs text-slate-600">
+                {data.security.recentLogins.map((l) => (
+                  <li key={l.createdAt}>
+                    {formatDateTime(l.createdAt)} · {l.ip ?? '-'} {l.country ?? ''}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      </Card>
 
       <Card className="mt-4">
         <div className="flex items-center justify-between">

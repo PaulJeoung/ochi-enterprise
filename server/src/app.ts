@@ -4,6 +4,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { config } from './config.js';
 import { getPool } from './db.js';
+import { accessLog } from './logging.js';
 import { adminRouter } from './routes/admin/index.js';
 import { inquiriesRouter } from './routes/inquiries.js';
 import { publicRouter } from './routes/public.js';
@@ -15,6 +16,8 @@ export function createApp() {
   app.set('trust proxy', 'loopback');
   app.disable('x-powered-by');
 
+  // 모든 요청을 접속 로그 파일에 기록 (차단·오류 응답 포함)
+  app.use(accessLog);
   app.use(helmet());
   app.use(
     cors({
@@ -39,7 +42,8 @@ export function createApp() {
   app.use('/api', publicRouter);
   app.use('/api', inquiriesRouter);
 
-  app.use('/api', (_req, res) => {
+  // 그 외 주소(/wp-admin, /.env 등 스캔 포함)는 모두 404. 접속 로그에 남음
+  app.use((_req, res) => {
     res.status(404).json({ error: 'NOT_FOUND' });
   });
 

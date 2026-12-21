@@ -4,6 +4,8 @@ import { z } from 'zod';
 import { createSession, csrfGuard, destroySession, requireAdmin, verifyCredentials } from '../../auth.js';
 import { config } from '../../config.js';
 import { getPool } from '../../db.js';
+import { audit } from '../../logging.js';
+import { adminAuditRouter } from './audit.js';
 import { adminFilesRouter } from './files.js';
 import { adminInquiriesRouter } from './inquiries.js';
 import { adminNoticesRouter } from './notices.js';
@@ -25,7 +27,10 @@ const loginLimiter = rateLimit({
   skipSuccessfulRequests: true,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
-  message: { error: 'TOO_MANY_REQUESTS' },
+  handler: async (req, res, _next, options) => {
+    await audit(req, 'LOGIN_BLOCKED', { outcome: 'BLOCK', status: options.statusCode, username: attemptedUsername(req.body) });
+    res.status(options.statusCode).json({ error: 'TOO_MANY_REQUESTS' });
+  },
 });
 
 const loginSchema = z.object({
@@ -33,18 +38,27 @@ const loginSchema = z.object({
   password: z.string().max(200),
 });
 
+/** 로그 기록용: 로그인 시 입력한 아이디 (비밀번호는 기록하지 않음) */
+function attemptedUsername(body: unknown): string | null {
+  const v = (body as { username?: unknown } | undefined)?.username;
+  return typeof v === 'string' ? v.trim().slice(0, 100) : null;
+}
+
 adminRouter.post('/login', loginLimiter, async (req, res) => {
   const parsed = loginSchema.safeParse(req.body);
   if (!parsed.success || !(await verifyCredentials(parsed.data.username, parsed.data.password))) {
+    await audit(req, 'LOGIN_FAILED', { outcome: 'WARN', status: 401, username: attemptedUsername(req.body) });
     res.status(401).json({ error: 'INVALID_CREDENTIALS' });
     return;
   }
   await createSession(req, res);
+  await audit(req, 'LOGIN_SUCCESS', { username: parsed.data.username, status: 200 });
   res.json({ username: parsed.data.username });
 });
 
 adminRouter.post('/logout', async (req, res) => {
   await destroySession(req, res);
+  await audit(req, 'LOGOUT', { status: 200 });
   res.json({ ok: true });
 });
 
@@ -58,7 +72,7 @@ adminRouter.get('/me', (_req, res) => {
 adminRouter.get('/dashboard', async (_req, res) => {
   const pool = getPool();
   const years = config.inquiryRetentionYears;
-  const [summary, monthly, divisions, recent] = await Promise.all([
+  const [summary, monthly, divisions, recent, security, suspiciousIps, recentLogins] = await Promise.all([
     pool.query(
       `SELECT
          (SELECT count(*) FROM inquiries)                                                        AS "inquiryTotal",
@@ -85,6 +99,24 @@ adminRouter.get('/dashboard', async (_req, res) => {
       `SELECT id, division, company, name, status, created_at AS "createdAt"
          FROM inquiries ORDER BY created_at DESC LIMIT 6`,
     ),
+    // 보안: 최근 24시간
+    pool.query(
+      `SELECT
+         count(*) FILTER (WHERE event = 'LOGIN_FAILED')      AS "loginFailed24h",
+         count(*) FILTER (WHERE outcome = 'BLOCK')           AS "blocked24h",
+         count(*) FILTER (WHERE outcome IN ('WARN', 'BLOCK')) AS "warnings24h"
+         FROM audit_logs WHERE created_at > now() - interval '24 hours'`,
+    ),
+    pool.query(
+      `SELECT ip, max(country) AS country, count(*) AS count, max(created_at) AS "lastAt"
+         FROM audit_logs
+        WHERE created_at > now() - interval '24 hours' AND outcome IN ('WARN', 'BLOCK') AND ip IS NOT NULL
+        GROUP BY ip ORDER BY count DESC LIMIT 5`,
+    ),
+    pool.query(
+      `SELECT created_at AS "createdAt", ip, country
+         FROM audit_logs WHERE event = 'LOGIN_SUCCESS' ORDER BY created_at DESC LIMIT 3`,
+    ),
   ]);
   res.json({
     ...summary.rows[0],
@@ -92,6 +124,7 @@ adminRouter.get('/dashboard', async (_req, res) => {
     monthly: monthly.rows,
     divisions: divisions.rows,
     recent: recent.rows,
+    security: { ...security.rows[0], suspiciousIps: suspiciousIps.rows, recentLogins: recentLogins.rows },
   });
 });
 
@@ -99,3 +132,4 @@ adminRouter.use(adminInquiriesRouter);
 adminRouter.use(adminNoticesRouter);
 adminRouter.use(adminPortfolioRouter);
 adminRouter.use(adminFilesRouter);
+adminRouter.use(adminAuditRouter);

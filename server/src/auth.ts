@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import type { CookieOptions, Request, RequestHandler, Response } from 'express';
 import { adminConfig, config } from './config.js';
 import { getPool } from './db.js';
+import { audit } from './logging.js';
 
 export const SESSION_COOKIE = 'ochi_admin_sid';
 /** 로그인 후 최대 12시간, 2시간 동안 아무 요청이 없으면 만료 */
@@ -77,6 +78,8 @@ export const requireAdmin: RequestHandler = async (req, res, next) => {
   const secret = requireSecret();
   const token = req.cookies?.[SESSION_COOKIE];
   if (typeof token !== 'string' || !token) {
+    // 로그인 화면 진입 시의 /me 확인은 정상 동작이라 제외, 그 외는 세션 없이 관리자 API를 호출한 것
+    if (req.path !== '/me') await audit(req, 'ADMIN_NO_SESSION', { outcome: 'WARN', status: 401 });
     res.status(401).json({ error: 'UNAUTHORIZED' });
     return;
   }
@@ -89,6 +92,13 @@ export const requireAdmin: RequestHandler = async (req, res, next) => {
   );
   const session = rows[0];
   if (!session || session.password_tag !== secret.tag || session.username !== secret.username) {
+    // 만료된 세션(정상)과 DB에 없는 토큰(위조 가능성)을 구분해 기록
+    const known = await getPool().query('SELECT 1 FROM sessions WHERE token_hash = $1', [hash]);
+    await audit(req, 'SESSION_INVALID', {
+      outcome: known.rowCount ? 'INFO' : 'WARN',
+      status: 401,
+      detail: { reason: known.rowCount ? 'expired_or_password_changed' : 'unknown_token' },
+    });
     res.clearCookie(SESSION_COOKIE, cookieOptions(req));
     res.status(401).json({ error: 'UNAUTHORIZED' });
     return;
@@ -102,13 +112,14 @@ export const requireAdmin: RequestHandler = async (req, res, next) => {
  * CSRF 방지: 상태를 바꾸는 요청은 허용된 Origin + 사용자 정의 헤더(X-Ochi-Admin: 1)가 있어야 함.
  * 사용자 정의 헤더가 붙은 교차 출처 요청은 CORS 사전 요청을 거치므로 허용 목록 밖에서는 보낼 수 없음
  */
-export const csrfGuard: RequestHandler = (req, res, next) => {
+export const csrfGuard: RequestHandler = async (req, res, next) => {
   if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') {
     next();
     return;
   }
   const origin = req.get('origin');
   if (req.get('x-ochi-admin') !== '1' || (origin && !config.corsOrigins.includes(origin))) {
+    await audit(req, 'CSRF_BLOCKED', { outcome: 'BLOCK', status: 403, detail: { origin: origin ?? null, header: req.get('x-ochi-admin') === '1' } });
     res.status(403).json({ error: 'FORBIDDEN' });
     return;
   }
