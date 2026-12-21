@@ -17,6 +17,15 @@ export type NoticePopupConfig = {
   allowHideForever: boolean;
 };
 
+export type NoticeAttachment = {
+  id: string;
+  name: string;
+  url: string;
+  kind: 'image' | 'document';
+  /** 바이트 */
+  size: number;
+};
+
 export type Notice = {
   id: string;
   category: NoticeCategory;
@@ -29,4 +38,6 @@ export type Notice = {
   pinned: boolean;
   link?: NoticeLink;
   popup?: NoticePopupConfig;
+  /** API에서 읽은 경우의 첨부 (정적 JSON은 항상 빈 배열) */
+  attachments: NoticeAttachment[];
 };

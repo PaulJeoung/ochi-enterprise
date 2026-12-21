@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, ExternalLink, List } from 'lucide-react';
+import { ArrowRight, Download, ExternalLink, FileText, List, Paperclip } from 'lucide-react';
 import PageHeader from '../components/ui/PageHeader';
 import SmartLink from '../components/ui/SmartLink';
 import { NOTICE_CATEGORY_LABEL } from '../data/noticeCategories';
@@ -9,11 +9,19 @@ import { useLang } from '../i18n/LanguageContext';
 import { formatDate } from '../lib/date';
 import { hostOf, isInternalUrl } from '../lib/link';
 
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
 export default function NoticeDetail() {
   const { t } = useLang();
   const { id } = useParams();
   const { status, notices } = useNotices();
   const notice = notices.find((n) => n.id === id && n.visible);
+  const images = notice?.attachments.filter((a) => a.kind === 'image') ?? [];
+  const documents = notice?.attachments.filter((a) => a.kind === 'document') ?? [];
 
   usePageMeta(
     notice ? { ko: notice.title, en: notice.title } : { ko: '공지사항', en: 'Notice' },
@@ -43,6 +51,34 @@ export default function NoticeDetail() {
               </p>
             </header>
             <div className="min-h-[160px] whitespace-pre-line px-2 py-8 text-sm leading-relaxed text-slate-700 sm:text-base">{notice.content}</div>
+            {images.length > 0 && (
+              <div className="grid gap-3 px-2 pb-8 sm:grid-cols-2">
+                {images.map((img) => (
+                  <a key={img.id} href={img.url} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded border border-slate-200 bg-slate-50">
+                    <img src={img.url} alt={img.name} loading="lazy" className="h-auto w-full" />
+                  </a>
+                ))}
+              </div>
+            )}
+            {documents.length > 0 && (
+              <div className="mx-2 mb-8 rounded border border-slate-200">
+                <div className="flex items-center gap-1.5 border-b border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-600">
+                  <Paperclip className="h-3.5 w-3.5" /> {t({ ko: '첨부파일', en: 'Attachments' })} {documents.length}
+                </div>
+                <ul className="divide-y divide-slate-100">
+                  {documents.map((doc) => (
+                    <li key={doc.id}>
+                      <a href={doc.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 px-4 py-3 text-sm text-slate-700 hover:bg-slate-50">
+                        <FileText className="h-4 w-4 shrink-0 text-ochi-navy-500" />
+                        <span className="min-w-0 flex-1 truncate">{doc.name}</span>
+                        {doc.size > 0 && <span className="shrink-0 text-xs text-slate-400">{formatBytes(doc.size)}</span>}
+                        <Download className="h-4 w-4 shrink-0 text-slate-400" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {notice.link && (
               <div className="px-2 pb-8">
                 <SmartLink

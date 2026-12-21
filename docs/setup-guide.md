@@ -9,6 +9,7 @@
 | `VITE_EMAILJS_PUBLIC_KEY` | ✅ | EmailJS Public Key |
 | `VITE_EMAILJS_AUTOREPLY_TEMPLATE_ID` |  | 고객 자동 회신 템플릿 ID. 비우면 자동 회신 안 보냄 |
 | `VITE_PORT` |  | 로컬 개발 포트 (기본 5164) |
+| `VITE_API_BASE_URL` |  | API 서버 주소 (예: `https://api.ochi.trade`, 로컬 테스트는 `http://127.0.0.1:4000`). 비우면 `public/data` JSON만 사용. 설정했는데 서버가 응답하지 않으면 공지·제작 사례는 JSON으로 대체되고, 문의는 메일로만 접수됩니다 |
 
 `VITE_` 변수는 빌드 결과물에 포함되어 공개됩니다(EmailJS Public Key는 원래 공개용). 그래서 아래 2-3의 보안 설정을 꼭 해 주세요.
 

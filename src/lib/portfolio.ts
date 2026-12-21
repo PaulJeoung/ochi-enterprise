@@ -1,4 +1,5 @@
 import type { PortfolioCategory, PortfolioItem, PortfolioLink, PortfolioLinkType } from '../types/portfolio';
+import { resolveAssetUrl } from './api';
 
 export const PORTFOLIO_CATEGORIES: PortfolioCategory[] = ['APP', 'WEB', 'TOOL', 'PROJECT'];
 const LINK_TYPES: PortfolioLinkType[] = ['web', 'playstore', 'chrome', 'instagram', 'blog', 'youtube'];
@@ -54,8 +55,8 @@ function parseItem(raw: unknown, index: number): PortfolioItem | null {
     features: texts(raw.features),
     tags: texts(raw.tags),
     links: parseLinks(raw.links),
-    image: text(raw.image),
-    logo: text(raw.logo),
+    image: resolveAssetUrl(text(raw.image)),
+    logo: resolveAssetUrl(text(raw.logo)),
     visible: typeof raw.visible === 'boolean' ? raw.visible : true,
   };
 }

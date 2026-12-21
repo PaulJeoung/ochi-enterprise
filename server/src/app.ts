@@ -3,6 +3,8 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { config } from './config.js';
 import { getPool } from './db.js';
+import { inquiriesRouter } from './routes/inquiries.js';
+import { publicRouter } from './routes/public.js';
 
 export function createApp() {
   const app = express();
@@ -30,11 +32,20 @@ export function createApp() {
     }
   });
 
+  app.use('/api', publicRouter);
+  app.use('/api', inquiriesRouter);
+
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'NOT_FOUND' });
   });
 
   const onError: ErrorRequestHandler = (err, _req, res, _next) => {
+    // 잘못된 JSON 본문·용량 초과 등 요청 쪽 오류는 그대로 4xx로 응답
+    const status = typeof err?.status === 'number' && err.status >= 400 && err.status < 500 ? err.status : 500;
+    if (status !== 500) {
+      res.status(status).json({ error: 'BAD_REQUEST' });
+      return;
+    }
     console.error('[api] 처리 중 오류', err);
     res.status(500).json({ error: 'INTERNAL_ERROR' });
   };

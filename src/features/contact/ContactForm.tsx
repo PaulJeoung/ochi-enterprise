@@ -3,7 +3,9 @@ import { AlertCircle, CheckCircle2, Loader2, Send } from 'lucide-react';
 import { DIVISIONS, findDivision, type DivisionKey } from '../../data/business';
 import { DETAIL_FIELDS } from '../../data/contactFields';
 import { useLang } from '../../i18n/LanguageContext';
+import { isApiEnabled } from '../../lib/api';
 import { EmailConfigError, sendInquiry } from '../../services/email';
+import { saveInquiry } from '../../services/inquiry';
 
 type FormState = {
   company: string;
@@ -103,15 +105,47 @@ export default function ContactForm({ initialDivision }: { initialDivision?: str
 
     setSubmitting(true);
     try {
-      await sendInquiry({
-        division: divisionInfo.name.ko,
-        company: form.company.trim() || '(개인/미기재)',
-        name: form.name.trim(),
-        email: form.email.trim(),
-        phone: form.phone.trim(),
-        detailType,
-        content: form.content.trim(),
-      });
+      // 1) 메일 발송 (실패해도 2)의 DB 저장이 되면 접수 성공)
+      let emailError: unknown = null;
+      try {
+        await sendInquiry({
+          division: divisionInfo.name.ko,
+          company: form.company.trim() || '(개인/미기재)',
+          name: form.name.trim(),
+          email: form.email.trim(),
+          phone: form.phone.trim(),
+          detailType,
+          content: form.content.trim(),
+        });
+      } catch (err) {
+        emailError = err;
+        console.error('문의 메일 발송 실패:', err);
+      }
+
+      // 2) API 서버가 설정돼 있으면 관리자 문의 보드용으로 DB 저장
+      let saved = false;
+      if (isApiEnabled()) {
+        try {
+          await saveInquiry({
+            division,
+            company: form.company.trim(),
+            name: form.name.trim(),
+            email: form.email.trim(),
+            phone: form.phone.trim(),
+            details: Object.fromEntries(
+              DETAIL_FIELDS[division].filter((f) => form.details[f.name]?.trim()).map((f) => [f.label.ko, form.details[f.name].trim()]),
+            ),
+            content: form.content.trim(),
+            consent: true,
+            emailSent: emailError === null,
+          });
+          saved = true;
+        } catch (err) {
+          console.error('문의 저장 실패:', err);
+        }
+      }
+
+      if (emailError !== null && !saved) throw emailError;
       setForm(EMPTY);
       setResult({
         type: 'success',
@@ -121,7 +155,6 @@ export default function ContactForm({ initialDivision }: { initialDivision?: str
         }),
       });
     } catch (err) {
-      console.error('문의 메일 발송 실패:', err);
       setResult({
         type: 'error',
         message:
@@ -214,9 +247,9 @@ export default function ContactForm({ initialDivision }: { initialDivision?: str
       <div className="rounded border border-slate-200 p-4">
         <div className="text-xs font-semibold text-slate-700">{t({ ko: '개인정보 수집·이용 안내', en: 'Privacy notice' })}</div>
         <ul className="mt-2 space-y-0.5 text-xs leading-relaxed text-slate-500">
-          <li>{t({ ko: '· 수집 항목: 회사명, 성함/직함, 이메일, 연락처, 문의 내용', en: '· Collected: company, name/title, email, phone, message' })}</li>
-          <li>{t({ ko: '· 이용 목적: 견적·상담 문의 회신 및 응대', en: '· Purpose: replying to your quote or inquiry' })}</li>
-          <li>{t({ ko: '· 보유 기간: 문의 처리 완료 후 1년 이내 파기', en: '· Retention: deleted within 1 year after the inquiry is handled' })}</li>
+          <li>{t({ ko: '· 수집 항목: 회사명, 성함/직함, 이메일, 연락처, 세부 견적 정보, 문의 내용 (부정 이용 방지를 위해 접속 IP·브라우저 정보가 함께 기록됩니다)', en: '· Collected: company, name/title, email, phone, quote details, message (your IP address and browser info are logged to prevent abuse)' })}</li>
+          <li>{t({ ko: '· 이용 목적: 견적·상담 문의 회신 및 응대, 문의 이력 관리', en: '· Purpose: replying to your quote or inquiry and keeping a record of it' })}</li>
+          <li>{t({ ko: '· 보유 기간: 접수일로부터 3년간 보관 후 일괄 파기', en: '· Retention: kept for 3 years from submission, then deleted' })}</li>
           <li>{t({ ko: '· 동의를 거부할 수 있으나, 거부 시 온라인 문의 접수가 제한됩니다.', en: '· You may decline, but we then cannot accept your online inquiry.' })}</li>
         </ul>
         <label htmlFor={id('consent')} className="mt-3 flex items-center gap-2 text-sm text-slate-700">

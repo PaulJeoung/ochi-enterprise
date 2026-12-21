@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { PortfolioItem } from '../../types/portfolio';
+import { loadWithFallback } from '../../lib/api';
 import { fetchDataJson } from '../../lib/fetchJson';
 import { parsePortfolio } from '../../lib/portfolio';
 
@@ -7,10 +8,10 @@ type PortfolioState = { status: 'loading' | 'ready' | 'error'; items: PortfolioI
 
 let cache: Promise<PortfolioItem[]> | null = null;
 
+/** API(없거나 실패하면 portfolio.json)에서 읽고, 페이지 이동 간 재사용 */
 function loadPortfolio(): Promise<PortfolioItem[]> {
   if (!cache) {
-    cache = fetchDataJson('portfolio.json')
-      .then(parsePortfolio)
+    cache = loadWithFallback('/api/portfolio', () => fetchDataJson('portfolio.json'), parsePortfolio)
       .catch((err) => {
         cache = null;
         throw err;

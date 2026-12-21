@@ -1,4 +1,5 @@
-import type { Notice, NoticeCategory, NoticePopupConfig } from '../types/notice';
+import type { Notice, NoticeAttachment, NoticeCategory, NoticePopupConfig } from '../types/notice';
+import { resolveAssetUrl } from './api';
 import { isValidDate } from './date';
 
 export const NOTICE_CATEGORIES: NoticeCategory[] = ['NOTICE', 'MATERIAL', 'SOURCING', 'IT'];
@@ -33,6 +34,25 @@ function parsePopup(raw: unknown, id: string): NoticePopupConfig | undefined {
     allowHideToday: flag(raw.allowHideToday, true),
     allowHideForever: flag(raw.allowHideForever, true),
   };
+}
+
+function parseAttachments(raw: unknown): NoticeAttachment[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((a): NoticeAttachment[] => {
+    if (!isObject(a)) return [];
+    const id = text(a.id);
+    const url = text(a.url);
+    if (!id || !url) return [];
+    return [
+      {
+        id,
+        name: text(a.name) || '첨부파일',
+        url: resolveAssetUrl(url),
+        kind: a.kind === 'image' ? 'image' : 'document',
+        size: typeof a.size === 'number' ? a.size : 0,
+      },
+    ];
+  });
 }
 
 function parseNotice(raw: unknown, index: number): Notice | null {
@@ -77,6 +97,7 @@ function parseNotice(raw: unknown, index: number): Notice | null {
     pinned: flag(raw.pinned, false),
     link,
     popup: parsePopup(raw.popup, id),
+    attachments: parseAttachments(raw.attachments),
   };
 }
 

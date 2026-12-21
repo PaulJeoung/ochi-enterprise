@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Notice } from '../../types/notice';
+import { loadWithFallback } from '../../lib/api';
 import { fetchDataJson } from '../../lib/fetchJson';
 import { parseNotices } from '../../lib/notices';
 
@@ -7,11 +8,10 @@ type NoticesState = { status: 'loading' | 'ready' | 'error'; notices: Notice[] }
 
 let cache: Promise<Notice[]> | null = null;
 
-/** 한 번 읽은 notices.json은 페이지 이동 간 재사용 */
+/** API(없거나 실패하면 notices.json)에서 읽고, 페이지 이동 간 재사용 */
 function loadNotices(): Promise<Notice[]> {
   if (!cache) {
-    cache = fetchDataJson('notices.json')
-      .then(parseNotices)
+    cache = loadWithFallback('/api/notices', () => fetchDataJson('notices.json'), parseNotices)
       .catch((err) => {
         cache = null;
         throw err;
