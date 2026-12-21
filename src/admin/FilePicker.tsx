@@ -5,6 +5,7 @@ import { resolveAssetUrl } from '../lib/api';
 import { adminApi } from './api';
 import type { AdminFile } from './types';
 import { btn, ErrorBox, formatBytes, Loading, useLoad } from './ui';
+import UploadZone from './UploadZone';
 
 type Props = {
   open: boolean;
@@ -15,7 +16,7 @@ type Props = {
   multiple?: boolean;
 };
 
-/** 이미 등록된 파일 중에서 고르기 (업로드는 4단계에서 추가) */
+/** PC에서 올리거나, 이미 등록된 파일 중에서 고르기 */
 export default function FilePicker({ open, onClose, onSelect, kind, multiple = false }: Props) {
   return (
     <Modal open={open} onClose={onClose} labelledBy="file-picker-title" className="max-w-3xl">
@@ -25,8 +26,19 @@ export default function FilePicker({ open, onClose, onSelect, kind, multiple = f
 }
 
 function PickerBody({ onClose, onSelect, kind, multiple }: Omit<Props, 'open'>) {
-  const { data, error, loading } = useLoad(() => adminApi<{ files: AdminFile[] }>(`/files${kind ? `?kind=${kind}` : ''}`), [kind]);
+  const { data, error, loading, reload } = useLoad(() => adminApi<{ files: AdminFile[] }>(`/files${kind ? `?kind=${kind}` : ''}`), [kind]);
   const [picked, setPicked] = useState<AdminFile[]>([]);
+
+  /** 새로 올린 파일: 하나만 고르는 경우 바로 선택, 여러 개면 선택 목록에 추가 */
+  const onUploaded = (files: AdminFile[]) => {
+    if (!multiple) {
+      onSelect(files.slice(0, 1));
+      onClose();
+      return;
+    }
+    setPicked((prev) => [...prev, ...files.filter((f) => !prev.some((p) => p.id === f.id))]);
+    reload();
+  };
 
   const toggle = (f: AdminFile) => {
     if (!multiple) {
@@ -48,11 +60,14 @@ function PickerBody({ onClose, onSelect, kind, multiple }: Omit<Props, 'open'>) 
         </button>
       </div>
       <div className="flex-1 overflow-y-auto p-5">
+        <div className="mb-4">
+          <UploadZone onUploaded={onUploaded} imagesOnly={kind === 'image'} multiple={multiple} />
+        </div>
         <ErrorBox error={error} />
         {loading && !data ? (
           <Loading />
         ) : data && data.files.length === 0 ? (
-          <p className="py-10 text-center text-sm text-slate-400">등록된 파일이 없습니다. 파일 업로드는 다음 단계에서 추가됩니다.</p>
+          <p className="py-10 text-center text-sm text-slate-400">등록된 파일이 없습니다. 위에서 PC의 파일을 올려 주세요.</p>
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {data?.files.map((f) => {

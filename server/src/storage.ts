@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { copyFile, mkdir, readFile, rm } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { config } from './config.js';
 
@@ -41,6 +41,16 @@ export async function copyIntoStorage(sourceAbs: string, storedPath: string): Pr
   await mkdir(path.dirname(dest), { recursive: true });
   await copyFile(sourceAbs, dest);
 }
+
+/** 업로드 임시 파일을 저장 위치로 이동 (같은 드라이브 안이라 복사 없이 이동) */
+export async function moveIntoStorage(tempAbs: string, storedPath: string): Promise<void> {
+  const dest = absoluteStoredPath(storedPath);
+  await mkdir(path.dirname(dest), { recursive: true });
+  await rename(tempAbs, dest);
+}
+
+/** 업로드 중간 파일 위치 (UPLOAD_DIR/.tmp) */
+export const uploadTempDir = () => path.join(config.uploadDir, '.tmp');
 
 export async function removeFromStorage(storedPath: string): Promise<void> {
   await rm(absoluteStoredPath(storedPath), { force: true });
