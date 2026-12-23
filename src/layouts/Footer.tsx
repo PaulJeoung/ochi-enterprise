@@ -5,7 +5,7 @@ import { NAV } from '../data/navigation';
 import { useLang } from '../i18n/LanguageContext';
 import { useSite } from '../features/site/SiteContext';
 
-export default function Footer() {
+export default function Footer({ onPlayFilm }: { onPlayFilm?: () => void }) {
   const { t, lang } = useLang();
   const site = useSite();
   const { company, registration, contact, channels } = site;
@@ -60,6 +60,11 @@ export default function Footer() {
                   {t(item.label)}
                 </Link>
               ))}
+              {onPlayFilm && (
+                <button type="button" onClick={onPlayFilm} className="hover:text-ochi-amber-400">
+                  {t({ ko: '소개 영상 보기', en: 'Watch intro film' })}
+                </button>
+              )}
             </nav>
             {social.length > 0 && (
               <div className="flex gap-2">

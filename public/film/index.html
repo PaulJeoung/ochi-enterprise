@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>오치상사 소개 영상</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:dark;--navy:#224161;--deep:#0b1a2b;--amber:#f2a531;--soft:#d5dee8;--g:clamp(18px,5vw,72px)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--deep);color:#fff;font:16px/1.6 "Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#c{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;display:block;opacity:0;transition:opacity 1.2s}
+#shade{position:fixed;inset:0;pointer-events:none}
+#shade{top:auto;height:52vh;background:linear-gradient(transparent,rgba(4,12,22,.72))}
+main,.top{position:relative;z-index:1}
+.top{position:fixed;inset:0 0 auto;z-index:4;display:flex;gap:10px;align-items:center;padding:16px var(--g);transition:opacity .4s,visibility .4s}
+.top b{margin-right:auto;font-size:20px;font-weight:800;text-shadow:0 1px 14px rgba(0,0,0,.5)}
+.top a{display:flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.55);background:rgba(8,20,34,.45);font-weight:600;font-size:15px}
+.top a:hover{background:#fff;color:var(--deep)}
+.off{opacity:0!important;visibility:hidden}
+.scene{height:150vh}
+#home{height:60vh}
+.scene>div{position:sticky;top:0;height:100vh;padding:0 var(--g) 64px;display:flex;flex-direction:column;justify-content:flex-end}
+.scene h1,.scene h2{margin:0;font-size:clamp(29px,4.7vw,64px);line-height:1.14;font-weight:800;letter-spacing:-.02em;text-wrap:balance;white-space:pre-line;text-shadow:0 3px 34px rgba(0,0,0,.55)}
+.scene p{margin:12px 0 0;font-size:clamp(16px,1.5vw,20px);font-weight:500;color:#eef3f8;text-shadow:0 1px 14px rgba(0,0,0,.7)}
+.scene h1,.scene h2,.scene p{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
+.scene p{transition-delay:.12s}
+.scene.on h1,.scene.on h2,.scene.on p{opacity:1;transform:none}
+/* 언어 메뉴 */
+.lang{position:relative}
+.lang>button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border:1px solid rgba(255,255,255,.55);background:rgba(8,20,34,.45);font-weight:700;font-size:15px}
+.lang>button i{display:block;width:18px;height:12px;border-block:2px solid;position:relative}.lang>button i::after{content:"";position:absolute;inset:3px 0 auto;height:2px;background:currentColor}
+.lang>button:hover,.lang>button[aria-expanded=true]{background:#fff;color:var(--deep)}
+.lang div{position:absolute;right:0;top:calc(100% + 6px);width:168px;background:#fff;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.lang div[hidden]{display:none}
+.lang div button{display:flex;justify-content:space-between;width:100%;min-height:48px;align-items:center;padding:0 16px;color:#1e293b;font-weight:600;font-size:15px}
+.lang div button:hover{background:#eef2f7}.lang div button[aria-checked=true]{background:var(--navy);color:#fff}
+.lang div small{font-size:13px;opacity:.75}
+/* 로딩: CI의 돛단배가 바다를 건넌다 */
+#load{--w:min(560px,82vw);--h:28px;--s:76px;--q:72px;position:fixed;left:50%;top:50%;z-index:20;width:var(--w);margin-left:calc(var(--w)/-2);transform:translateY(-10%);pointer-events:none;text-align:center;transition:opacity .7s .55s,visibility 0s 1.4s}
+#load.done{opacity:0;visibility:hidden}
+#load .strait{position:relative;height:var(--h)}
+#load .tank{position:absolute;inset:0;overflow:hidden;border-radius:99px}
+#load .back{background:rgba(9,24,40,.72);box-shadow:0 0 0 2px rgba(246,238,221,.92),0 14px 40px rgba(3,10,20,.5)}
+#load .w{position:absolute;left:calc(var(--q)*-1);right:0;top:0;bottom:0;background-repeat:repeat-x;animation:sea 2.6s linear infinite}
+#load .n1{top:calc(var(--h)*.12);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cpath d='M0 10q15 -10 30 0t30 0t30 0t30 0V60H0z' fill='%231d4a68'/%3E%3Cpath d='M0 10q15 -10 30 0t30 0t30 0t30 0' fill='none' stroke='%233a6f8c' stroke-width='3' stroke-linecap='round' opacity='0.8'/%3E%3C/svg%3E")}
+#load .full{position:absolute;inset:0 0 0 -34px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);transform:translateX(calc((var(--p,0) - 1)*100% + var(--p,0)*34px));transition:transform .8s cubic-bezier(.3,.6,.4,1)}
+#load .f1{top:calc(var(--h)*.12);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cpath d='M0 10q15 -10 30 0t30 0t30 0t30 0V60H0z' fill='%233fb3bf'/%3E%3Cpath d='M0 10q15 -10 30 0t30 0t30 0t30 0' fill='none' stroke='%23f6eedd' stroke-width='3' stroke-linecap='round' opacity='1'/%3E%3C/svg%3E")}
+#load .f2{top:calc(var(--h)*.4);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cpath d='M0 10q15 -12 30 0t30 0t30 0t30 0V60H0z' fill='%232a8fa8'/%3E%3Cpath d='M0 10q15 -12 30 0t30 0t30 0t30 0' fill='none' stroke='%238adbd8' stroke-width='3' stroke-linecap='round' opacity='0.8'/%3E%3C/svg%3E");animation-duration:1.8s;animation-direction:reverse}
+#load .w{background-size:var(--q) calc(var(--q)*.5)}
+@keyframes sea{to{transform:translateX(var(--q))}}
+#ship{position:absolute;left:0;bottom:calc(var(--h) - var(--s)*.24);width:var(--s);transform:translateX(calc(var(--p,0)*(var(--w) - var(--s)*.86) - var(--s)*.1));transition:transform .8s cubic-bezier(.3,.6,.4,1)}
+#ship img{display:block;width:100%;transform-origin:50% 90%;filter:drop-shadow(0 6px 10px rgba(3,10,20,.35));animation:rock 1.5s ease-in-out infinite alternate}
+#ship i{position:absolute;left:4%;bottom:2px;width:6px;height:6px;border-radius:50%;background:#f6eedd;opacity:0;animation:foam 1.2s ease-out infinite}
+#ship i+i{left:12%;bottom:0;width:4px;height:4px;animation-delay:.4s}#ship i+i+i{left:0;width:5px;height:5px;animation-delay:.8s}
+#load.done #ship{transform:translate(calc(var(--w)*.5 - var(--s)*.5),-70px) scale(.12);opacity:0;transition:transform 1.1s cubic-bezier(.5,0,.6,1),opacity .4s .7s}
+@keyframes rock{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(4px) rotate(5deg)}}
+@keyframes foam{0%{opacity:0;transform:none}25%{opacity:.95}100%{opacity:0;transform:translate(-22px,-13px) scale(.4)}}
+#load p{display:flex;justify-content:center;gap:10px;margin:13px 0 0;font-weight:700;font-size:15px;color:#fff;text-shadow:0 1px 10px rgba(3,10,20,.9),0 0 3px rgba(3,10,20,.6)}
+#load p b{font-weight:800;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:left;color:#ffd58a}
+@media(max-width:640px){#load{--h:18px;--s:50px;--q:50px}#load p{font-size:13px;margin-top:11px}}
+body.loading .scene{visibility:hidden}
+@media(max-width:820px){.scene>div{padding-bottom:52px}.top{gap:8px}.top a,.lang>button{padding:0 11px;font-size:14px}.top b{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.scene h1,.scene h2,.scene p,#c{transition:none}#load *{animation:none!important}}
+</style>
+</head>
+<body id="start" class="loading">
+<div id="load" role="status"><div class="strait"><div class="tank back"><div class="w n1"></div><div class="full"><div class="w f1"></div></div></div><div id="ship"><i></i><i></i><i></i><img src="ship.webp" alt=""></div><div class="tank"><div class="full"><div class="w f2"></div></div></div></div><p><span data-t="load">Setting sail</span><b id="pct">0%</b></p></div>
+<canvas id="c" aria-hidden="true"></canvas>
+<div id="shade"></div>
+<div class="top" id="top"><b data-t="brand">OCHI GLOBAL</b><a href="/" id="skip" data-t="skip">Go to website</a>
+ <div class="lang" id="lang"><button type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Language / 언어"><i></i><span>EN</span></button><div role="menu" hidden><button type="button" role="menuitemradio" data-l="ko" lang="ko">한국어 <small>KO</small></button><button type="button" role="menuitemradio" data-l="en" lang="en">English <small>EN</small></button></div></div></div>
+<main>
+  <div id="film"></div>
+  <div id="home"></div>
+</main>
+<script>
+/* 문구: [한국어, 영어] */
+const T={
+ brand:['오치상사','OCHI GLOBAL'],
+ skip:['홈페이지로 이동','Go to website'],
+ load:['바다를 건너고 있습니다','Crossing the sea']};
+const SCENES=[
+ [['원자재 납품, 소싱, IT 공급운영까지\n오치상사의 여정을 확인해 보세요','Raw materials, sourcing and IT.\nExplore the OCHI GLOBAL journey'],['아래로 스크롤하세요','Scroll down']],
+ [['24시간 매 순간\n시작됩니다','It begins every moment,\n24 hours a day']],
+ [['어느 곳이든 필요한 곳에\n부품과 소재를 공급하고','Parts and materials,\nsupplied wherever they are needed'],['네오디뮴·페라이트 자석, 실리콘 소재','Neodymium and ferrite magnets, silicone materials']],
+ [['고객이 원하는 맞춤 제품을\n발굴하고 제작합니다','The custom products you want,\nfound and made'],['제품 소싱, 베이커리·카페 용품, 포장재','Product sourcing, bakery and café supplies, packaging']],
+ [['하늘과 바다로 보내고','Sent by air and by sea'],['한국에서 해외까지 수출 물류','Export logistics from Korea to your country']],
+ [['당신의 매장 앞에\n내려드립니다','Delivered to your store door'],['해외 한인 매장을 위한 납품','For Korean-owned businesses abroad']],
+ [['고객이 상상하는 모든 생각을','Everything you can imagine']],
+ [['현실로 이뤄드립니다','We make it real'],['앱·웹 개발, SI/SM 개발 인력','Apps, websites, and SI/SM developers']]];
+/* 홈페이지(부모 창)와 주고받는 신호. 단독으로 열었으면 홈으로 보낸다 */
+const tell=(type)=>{if(parent!==window)parent.postMessage({source:'ochi-film',type,lang:LANG},location.origin)};
+let gone=false;
+const CLOSE=type=>{if(gone)return;gone=true;if(parent===window)location.href='/';else tell(type)};
+/* 홈페이지에 이미 있는 사진 주소를 넘겨받는다 (같은 사이트 주소만 허용) */
+const PHOTOS=['logistics','magnet','bakery','it'].map(k=>{const v=new URLSearchParams(location.search).get(k)||'';return /^\/(?!\/)/.test(v)?v:''});
+const $q=(s,o=document)=>[...o.querySelectorAll(s)];
+let LANG='';try{LANG=localStorage.getItem('ochi_lang')||''}catch(e){}
+if(LANG!=='ko'&&LANG!=='en')LANG=/^ko/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'')?'ko':'en';
+document.getElementById('film').innerHTML=SCENES.map(([h,p],i)=>`<section class="scene${i?'':' on'}"><div><h${i?2:1}></h${i?2:1}>${p?'<p></p>':''}</div></section>`).join('');
+const speak=()=>{const k=LANG==='ko'?0:1;document.documentElement.lang=LANG;$q('[data-t]').forEach(e=>e.textContent=T[e.dataset.t][k]);
+ $q('.scene').forEach((s,i)=>{s.querySelector('h1,h2').textContent=SCENES[i][0][k];const p=s.querySelector('p');if(p)p.textContent=SCENES[i][1][k]});
+ $q('#lang>button span')[0].textContent=LANG.toUpperCase();$q('#lang [data-l]').forEach(b=>b.setAttribute('aria-checked',b.dataset.l===LANG))};
+speak();
+{const box=document.getElementById('lang'),btn=box.firstElementChild,menu=btn.nextElementSibling,open=o=>{menu.hidden=!o;btn.setAttribute('aria-expanded',o)};
+ btn.onclick=()=>open(menu.hidden);addEventListener('pointerdown',e=>{if(!box.contains(e.target))open(false)});addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){open(false);btn.focus()}});
+ $q('[data-l]',menu).forEach(b=>b.onclick=()=>{LANG=b.dataset.l;try{localStorage.setItem('ochi_lang',LANG)}catch(e){}speak();open(false);btn.focus();if(window.onLang)onLang()})}
+document.getElementById('skip').onclick=e=>{e.preventDefault();CLOSE('close')};
+tell('alive');
+/* 로딩 진행률: 장면을 만들고 미리 그려 보는 단계마다 배가 앞으로 간다 */
+const LOAD=(p,end)=>{const l=document.getElementById('load');l.style.setProperty('--p',p);document.getElementById('pct').textContent=Math.round(p*100)+'%';if(end){tell('ready');l.classList.add('done');document.body.classList.remove('loading')}};
+/* 지도 파일이 부르는 등록 함수만 받아 둔다 (ECharts 본체는 쓰지 않음) */
+let WORLD=null;window.echarts={registerMap:(n,g)=>{WORLD=g}};
+</script>
+<script src="vendor/three.min.js" onerror="CLOSE('fail')"></script>
+<script src="vendor/world.js" onerror="CLOSE('fail')"></script>
+<script src="film.js" onerror="CLOSE('fail')"></script>
+</body>
+</html>

@@ -1,11 +1,12 @@
-import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronRight, Mail, MessageCircle, Phone } from 'lucide-react';
+import { Link, useOutletContext } from 'react-router-dom';
+import { ArrowRight, ChevronRight, Mail, MessageCircle, Phone, PlayCircle } from 'lucide-react';
 import emblem from '../assets/ochi_emblem.png';
 import Photo from '../components/ui/Photo';
 import { DIVISIONS } from '../data/business';
 import { NOTICE_CATEGORY_LABEL } from '../data/noticeCategories';
 import { useNotices } from '../features/notice/useNotices';
 import { useSite } from '../features/site/SiteContext';
+import type { SiteOutletContext } from '../layouts/SiteLayout';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useLang } from '../i18n/LanguageContext';
 import { formatDate } from '../lib/date';
@@ -26,6 +27,7 @@ function ColumnTitle({ title, to }: { title: string; to: string }) {
 export default function Home() {
   const { t } = useLang();
   const { contact, channels } = useSite();
+  const { onPlayFilm } = useOutletContext<SiteOutletContext>();
   const { status, notices } = useNotices();
   const recent = boardNotices(notices).slice(0, 4);
 
@@ -39,11 +41,11 @@ export default function Home() {
       {/* 히어로 콜라주 */}
       <section className="bg-slate-200/70">
         <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-8">
-          <div className="grid gap-1.5 md:h-[420px] md:grid-cols-[2fr_1fr_1.25fr] md:grid-rows-2">
-            <Photo photo="magnet" alt={t({ ko: '네오디뮴 · 페라이트 자석', en: 'Neodymium and ferrite magnets' })} className="h-48 w-full md:row-span-2 md:h-full" />
-            <Photo photo="bakery" tone="warm" alt={t({ ko: '카페 · 베이커리 부자재', en: 'Café and bakery supplies' })} className="hidden h-full w-full md:flex" />
+          <div className="grid gap-1.5 md:h-[420px] md:grid-cols-[2fr_1fr_1.25fr] md:grid-rows-3">
+            <Photo photo="logistics" alt={t({ ko: '항구에 정박한 컨테이너 무역선', en: 'Container ships at port' })} className="h-48 w-full md:row-span-3 md:h-full" />
+            <Photo photo="magnet" alt={t({ ko: '네오디뮴 · 페라이트 자석', en: 'Neodymium and ferrite magnets' })} className="hidden h-full w-full md:flex" />
 
-            <div className="flex flex-col justify-between gap-6 bg-ochi-navy-800 p-6 text-white md:row-span-2 lg:p-8">
+            <div className="flex flex-col justify-between gap-6 bg-ochi-navy-800 p-6 text-white md:row-span-3 lg:p-8">
               <div>
                 <div className="font-serif text-2xl tracking-wide text-ochi-gold lg:text-3xl">OCHI GLOBAL</div>
                 <div className="my-4 h-0.5 w-10 bg-ochi-amber-500" />
@@ -86,6 +88,7 @@ export default function Home() {
               </Link>
             </div>
 
+            <Photo photo="bakery" tone="warm" alt={t({ ko: '카페 · 베이커리 부자재', en: 'Café and bakery supplies' })} className="hidden h-full w-full md:flex" />
             <Photo photo="it" tone="slate" alt={t({ ko: 'IT · 개발', en: 'IT and development' })} className="hidden h-full w-full md:flex" />
           </div>
         </div>
@@ -108,6 +111,16 @@ export default function Home() {
                   en: 'Materials, sourcing, and IT services connected in one place.',
                 })}
               </p>
+              {onPlayFilm && (
+                <button
+                  type="button"
+                  onClick={onPlayFilm}
+                  className="mt-4 inline-flex items-center gap-1.5 rounded border border-ochi-navy-200 px-3 py-2 text-xs font-semibold text-ochi-navy-600 hover:border-ochi-amber-500 hover:bg-ochi-amber-50"
+                >
+                  <PlayCircle className="h-4 w-4 text-ochi-amber-500" aria-hidden="true" />
+                  {t({ ko: '오치상사 소개영상 다시보기', en: 'Watch intro film again' })}
+                </button>
+              )}
             </div>
           </div>
         </div>
